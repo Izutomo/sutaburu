@@ -1,11 +1,17 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { SCHEDULE } from '../config/schedule'
 import { ITEMS, USE_CASES, type DurationId, type UseCase } from '../config/catalog'
-import { Garment, ItemNames, Phrases, Yen } from '../components/bits'
+import online from '../art/online.webp'
+import seminar from '../art/seminar.webp'
+import full from '../art/full.webp'
+import tie from '../art/tie.webp'
+import { ItemNames, Phrases, Yen } from '../components/bits'
 import { nextDateForProduct, type Draft } from '../domain/order'
 import { planOf, productItems, quote, type Product } from '../domain/pricing'
 import { checkTiming, checkDate, checkDuration, durationOf, earliestSlot, returnMoment, SLOTS } from '../domain/schedule'
 import { addDays, clock, shortDate, yen, type Moment } from '../domain/time'
+
+const photos: Record<string, string> = { online, seminar, 'head-to-toe': full, tie }
 
 const productOfCase = (u: UseCase): Product =>
   u.planId ? { kind: 'plan', planId: u.planId } : { kind: 'single', items: u.items ?? [] }
@@ -103,9 +109,7 @@ function Detail({
 
   return (
     <>
-      <div className="use-art" data-count={items.length}>
-        {items.map((i) => <Garment key={i} art={ITEMS[i].art} />)}
-      </div>
+      {photos[u.id] && <img key={u.id} className="use-art" src={photos[u.id]} loading="lazy" alt="" />}
       <div className="use-facts">
         <h3 tabIndex={-1}>{product.kind === 'plan' ? planOf(product.planId).name : `${ITEMS[product.items[0]!].singleName}（単品）`}</h3>
         <p className="use-items"><ItemNames items={items} /></p>

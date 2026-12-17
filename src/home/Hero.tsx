@@ -1,6 +1,6 @@
 import { BRAND } from '../config/brand'
 import { PLANS } from '../config/catalog'
-import heroArt from '../art/hero.svg?raw'
+import campus from '../art/campus.webp'
 import { Phrases, Tight, Yen } from '../components/bits'
 import { SCHEDULE } from '../config/schedule'
 import { productGist, productOf, type Draft } from '../domain/order'
@@ -23,16 +23,8 @@ export function Hero({ draft, set, go, now }: { draft: Draft; set: (p: Partial<D
     <section className="hero" aria-labelledby="hero-h">
       <div className="hero-stage">
         <h1 id="hero-h" className="hero-title" tabIndex={-1}><Headline /></h1>
-        <div
-          className="hero-art"
-          role="img"
-          aria-label="同じ学生の一日。左半分は午前の私服、右半分は午後のスーツ姿"
-          dangerouslySetInnerHTML={{ __html: heroArt }}
-        />
-        {/* 見出しが境界を越えた部分だけを白で重ねる（読み上げの対象外） */}
-        <div className="hero-cut" aria-hidden="true">
-          <div className="hero-cut-inner"><p className="hero-title"><Headline /></p></div>
-        </div>
+        <img className="hero-art" src={campus} width={1145} height={1374}
+          fetchPriority="high" alt="紺のスーツを着てキャンパスを歩く二人の学生" />
       </div>
       <div className="hero-search">
         <p className="hero-lead"><Phrases>{BRAND.lead}</Phrases></p>
