@@ -1,24 +1,13 @@
 /* ファーストビュー ------------------------------------------------ */
-.hero { position: relative; }
-.hero-stage {
-  --fs: calc((100vw - 2 * var(--pad)) / 11.6);
-  --aw: 104vw;
-  --ax: -2vw;
-  --ah: calc(var(--aw) * 0.6565);
-  /* 胸から下を枠の外に逃がす量 */
-  --drop: 16px;
-  /* 境界線が下端を通る x。イラスト側の境界（幅の39.28%）と一致させる */
-  --cut: calc(var(--ax) + var(--aw) * 0.3928 + var(--drop) * 0.3057);
-  position: relative; overflow: clip; padding-top: 14px;
+.hero { position: relative; z-index: 2; }
+.hero-title {
+  font-size: min(calc((100vw - 2 * var(--pad)) / 11.4), 54px);
+  line-height: 1.3; letter-spacing: -.025em; white-space: nowrap;
+  padding: 18px var(--pad) 16px;
 }
-.hero { grid-template-columns: minmax(0, 1fr); }
-.hero-title { position: relative; font-size: var(--fs); font-weight: 800; line-height: 1.26; padding: 0 var(--pad); white-space: nowrap; text-wrap: nowrap; }
 .hero-line { display: block; }
-.hero-art { width: var(--aw); margin: -8px 0 calc(-1 * var(--drop)) var(--ax); aspect-ratio: 1310 / 860; }
-.hero-art svg { width: 100%; height: 100%; max-width: none; overflow: visible; }
-.hero-cut { position: absolute; left: var(--cut); bottom: 0; height: 100%; width: 200vw; overflow: hidden; transform: skewX(var(--slant)); transform-origin: 0 100%; pointer-events: none; }
-.hero-cut-inner { position: absolute; left: calc(-1 * var(--cut)); bottom: 0; width: 100vw; height: 100%; transform: skewX(calc(-1 * var(--slant))); transform-origin: var(--cut) 100%; padding-top: 14px; color: #fff; }
-.hero-search { position: relative; padding: 12px var(--pad) 28px; background: var(--paper); }
+.hero-art { width: 100%; height: clamp(190px, 60vw, 390px); object-fit: cover; object-position: 50% 20%; }
+.hero-search { position: relative; padding: 16px var(--pad) 28px; background: var(--paper); }
 .hero-lead { font-weight: 700; font-size: 15.5px; line-height: 1.6; }
 .hero-search .why { font-size: 12.5px; margin-top: 5px; line-height: 1.5; }
 .hero-search form { display: grid; gap: 12px; margin-top: 8px; }
@@ -37,33 +26,32 @@
 .answer dd.answer-problem { font-size: 14px; line-height: 1.5; max-width: 15em; color: var(--ver-ink); padding-bottom: 6px; }
 .answer-ng { border-top: 4px solid var(--ver); padding-top: 10px; font-weight: 700; color: var(--ver-ink); font-size: 14.5px; }
 
-@media (min-width: 600px) and (max-width: 899px) {
-  .hero-stage { --aw: 92vw; --ax: 6vw; }
-}
 @media (min-width: 720px) and (max-width: 899px) {
   .hero-search form { grid-template-columns: 1fr 1fr; column-gap: 24px; }
   .hero-search :is(.answer, .answer-ng) { grid-column: 1 / -1; }
 }
 @media (min-width: 900px) {
-  .hero { --hh: clamp(690px, calc(100svh - var(--band-h) - var(--head-h)), 900px); display: grid; min-height: var(--hh); }
-  .hero-stage {
-    grid-area: 1 / 1; padding-top: 20px;
-    --fs: min(7.1vw, calc(var(--hh) * 0.131));
-    --drop: 0px;
-    --ah: calc(var(--hh) - 2.48 * var(--fs) - 14px);
-    --aw: calc(var(--ah) * 1.5233);
-    --ax: calc(34.5vw + var(--edge) - var(--pad));
+  .hero {
+    --hh: clamp(670px, calc(100svh - var(--band-h) - var(--head-h)), min(92vw, 900px));
+    display: grid; grid-template-columns: 48% 52%; align-content: center;
+    min-height: var(--hh); padding-block: 32px;
   }
-  .hero-title { line-height: 1.24; padding-inline: var(--edge) 0; }
-  .hero-art { position: absolute; left: var(--ax); bottom: 0; margin: 0; height: var(--ah); }
-  .hero-cut-inner { padding-top: 20px; }
-  .hero-search { grid-area: 1 / 1; align-self: end; justify-self: start; width: 31vw; min-width: 380px; max-width: 480px; margin-left: var(--edge); padding: 0 0 36px; background: none; margin-top: calc(2.5 * var(--fs, 90px) + 40px); }
-  .hero-search { --fs: min(7.1vw, calc(var(--hh) * 0.131)); }
+  .hero-stage { display: contents; }
+  .hero-title { grid-column: 1; padding: 0 0 0 var(--edge); font-size: min(3.95vw, 57px); }
+  .hero-title::after {
+    content: ''; display: block; width: 54px; height: 6px; background: var(--ver);
+    margin: 22px 0 0 2px; transform: skewX(var(--slant));
+  }
+  .hero-art {
+    position: absolute; inset: 0 0 0 auto; width: 54%; height: 100%;
+    clip-path: polygon(13% 0, 100% 0, 100% 100%, 0 100%);
+    object-position: 42% 24%;
+  }
+  .hero-search { grid-column: 1; width: clamp(350px, 34vw, 480px); margin: 22px 0 0 var(--edge); padding: 0; }
   .hero-search .why { font-size: 13px; }
   .hero-lead { font-size: 18px; }
   .hero-search form { margin-top: 18px; gap: 16px; }
   /* カレンダーは重ねて開き、主役の絵と見出しを動かさない */
-  .hero { position: relative; z-index: 2; }
   .hero .date-field { position: relative; }
   .hero .calendar { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 8px); margin: 0; max-width: none; border: 2px solid var(--navy); }
   .hero-cta { display: grid; justify-self: stretch; min-height: 60px; font-size: 18px; margin: 0 -2px; }
@@ -88,11 +76,8 @@
 .use-words b { display: block; font-size: 22px; font-weight: 800; line-height: 1.3; }
 .use-price { font-size: 13px; font-weight: 700; text-align: right; display: grid; justify-items: end; line-height: 1.3; }
 .use-price .yen { font-size: 17px; }
-.use-detail { --g-main: #fff; --g-sub: #8fa3bf; --g-light: #123a6b; background: var(--navy); color: #fff; padding: 20px 18px 22px; margin: 0 calc(-1 * var(--pad)); }
-.use-art { display: flex; flex-wrap: wrap; gap: 6px; }
-.use-art .garment { width: 74px; height: 74px; }
-.use-art[data-count='5'] .garment, .use-art[data-count='6'] .garment { width: 50px; height: 50px; }
-.use-art[data-count='1'] .garment { width: 110px; height: 110px; }
+.use-detail { background: var(--navy); color: #fff; padding: 0 18px 22px; margin: 0 calc(-1 * var(--pad)); }
+.use-art { width: calc(100% + 36px); max-width: none; margin-inline: -18px; aspect-ratio: 2 / 1; object-fit: cover; }
 .use-facts { margin-top: 12px; }
 .use-facts h3 { font-size: 22px; }
 .use-items { font-size: 14px; color: #d7e0ec; }
@@ -112,8 +97,8 @@
 .use-facts .btn::before { background: #fff; }
 .use-facts .btn:hover::before { background: var(--line); }
 @media (min-width: 900px) {
-  .uses { padding: 110px var(--pad) 120px; }
-  .use-list { margin-top: 44px; width: 46%; min-height: 520px; display: grid; align-items: stretch; }
+  .uses { padding: 88px var(--pad) 96px; }
+  .use-list { margin-top: 36px; width: 46%; min-height: 530px; display: grid; }
   .use-list > li { display: grid; }
   .use-pick { padding: 20px 0 20px 26px; }
   .use-words { font-size: 17px; }
@@ -121,16 +106,14 @@
   .use-price { font-size: 15px; }
   .use-price .yen { font-size: 20px; }
   .use-detail {
-    position: absolute; left: 46%; right: 0; top: 0; bottom: -120px; margin: 0; isolation: isolate; background: none;
-    padding: 40px 0 60px max(17.5%, 205px); display: flex; flex-direction: column; justify-content: center;
+    position: absolute; left: 51%; right: 0; top: 0; bottom: 0;
+    display: flex; flex-direction: column; margin: 0; padding: 0;
   }
-  .use-detail::before { content: ''; position: absolute; z-index: -1; left: 0; top: 0; bottom: 0; width: 100vw; background: var(--navy); transform: skewX(var(--slant)); transform-origin: 0 100%; }
-  .use-art .garment, .use-art[data-count='1'] .garment { width: 128px; height: 128px; }
-  .use-art[data-count='5'] .garment, .use-art[data-count='6'] .garment { width: 92px; height: 92px; }
-  .use-facts { margin-top: 22px; }
+  .use-art { width: 100%; margin: 0; min-height: 0; flex: 1 1 0; }
+  .use-facts { margin: 0; padding: clamp(20px, 2.2vw, 36px); }
   .use-facts h3 { font-size: 34px; }
   .use-total .yen .num { font-size: 76px; }
-  .use-facts { padding-left: 0; }
+
 }
 
 /* 料金 ------------------------------------------------------------ */
@@ -190,26 +173,26 @@ button.price-row:hover .price-name { text-decoration: underline; text-decoration
 .how { padding: 56px 0 0; overflow: clip; }
 .how h2, .how-say { padding: 0 var(--pad); max-width: calc(1280px + 2 * var(--pad)); margin-inline: auto; }
 .how-say { font-size: 20px; font-weight: 800; margin-top: 8px; }
-.how-steps { margin-top: 20px; }
-.how-steps li { display: grid; grid-template-columns: 44% 1fr; align-items: center; gap: 14px; padding: 10px var(--pad) 10px 8px; }
-.how-steps li:nth-child(odd) { background: var(--mist); }
-.how-steps h3 { font-size: 18px; display: flex; gap: 8px; align-items: baseline; }
-.how-steps h3 .num { color: var(--ver); font-size: 34px; }
-.how-steps p { font-size: 13.5px; line-height: 1.65; margin-top: 2px; }
-@media (min-width: 900px) {
+.how-steps {
+  display: grid; margin: 24px auto 0; gap: 20px; padding: 0 var(--pad);
+  max-width: calc(1280px + 2 * var(--pad));
+}
+.how-steps li { display: grid; grid-template-columns: 40% 1fr; align-items: center; gap: 16px; }
+.how-steps img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.how-steps h3 { font-size: 17px; display: flex; gap: 9px; align-items: baseline; }
+.how-steps h3 .num { color: var(--ver); font-size: 32px; }
+.how-steps p { font-size: 13.5px; line-height: 1.65; margin-top: 4px; }
+@media (min-width: 600px) {
   .how { padding-top: 40px; }
   .how-say { font-size: 30px; }
-  .how-steps { display: grid; grid-template-columns: repeat(4, 1fr); margin: 40px auto 0; padding: 0 var(--pad); max-width: calc(1280px + 2 * var(--pad)); position: relative; isolation: isolate; }
-  .how-steps li { position: relative; display: block; padding: 36px 32px 48px 0; background: none !important; }
-  .how-steps li::before { content: ''; position: absolute; inset: 0 24px 0 -24px; z-index: -1; background: var(--mist); transform: skewX(var(--slant)); }
-  .how-steps li:nth-child(even)::before { background: var(--paper); }
-  .how-steps li:first-child::before { left: -60vw; }
-  .how-steps li:last-child::before { right: -60vw; }
-  .how-steps img { width: 100%; }
-  .how-steps li > div { margin-top: 16px; padding-right: 44px; }
-  .how-steps h3 { font-size: 22px; }
-  .how-steps h3 .num { font-size: 52px; }
+  .how-steps { grid-template-columns: repeat(2, 1fr); gap: 32px 22px; margin-top: 36px; }
+  .how-steps li { display: block; }
+  .how-steps h3 { font-size: clamp(18px, 1.6vw, 22px); margin-top: 14px; }
+  .how-steps h3 .num { font-size: 40px; }
   .how-steps p { font-size: 15px; }
+}
+@media (min-width: 1000px) {
+  .how-steps { grid-template-columns: repeat(4, 1fr); }
 }
 
 /* よくある質問 ---------------------------------------------------- */
@@ -251,10 +234,9 @@ button.price-row:hover .price-name { text-decoration: underline; text-decoration
 
 /* 背の低いノートPCでも、返却時刻・金額・ボタンまで最初の画面に近づける */
 @media (min-width: 900px) and (max-height: 820px) {
-  .hero { --hh: clamp(640px, calc(100svh - var(--band-h) - var(--head-h)), 900px); }
-  .hero-stage, .hero-search { --fs: min(7vw, calc(var(--hh) * 0.13)); }
-  .hero-stage { --ax: calc(32.5vw + var(--edge) - var(--pad)); }
-  .hero-search { margin-top: calc(2.48 * var(--fs) + 24px); padding-bottom: 20px; width: 30vw; }
+  .hero { --hh: calc(100svh - var(--band-h) - var(--head-h)); padding-block: 22px; }
+  .hero-search { margin-top: 16px; }
+  .hero-title::after { margin-top: 16px; }
   .hero-lead { font-size: 16px; }
   .hero-search form { gap: 10px; margin-top: 10px; }
   .hero-search .date-chip { min-height: 50px; }
@@ -265,28 +247,18 @@ button.price-row:hover .price-name { text-decoration: underline; text-decoration
 }
 @media (min-width: 900px) { .uses h2, .pricing h2, .how h2 { font-size: clamp(34px, 5.6vw, 76px); } }
 @media (min-width: 900px) and (max-width: 1199px) {
-  .hero .hero-stage { --ax: 39vw; }
-  .hero .hero-search { width: 36vw; min-width: 340px; }
-  .use-art .garment, .use-art[data-count='1'] .garment { width: 92px; height: 92px; }
-  .use-art[data-count='5'] .garment, .use-art[data-count='6'] .garment { width: 72px; height: 72px; }
+  .use-facts h3 { font-size: 27px; }
+  .use-total .yen .num { font-size: 56px; }
 }
 
 /* ノートPCのブラウザ（高さ720px前後）でも、返却時刻・金額・ボタンを最初の画面に収める */
 @media (min-width: 900px) and (max-height: 760px) {
-  .hero { --hh: clamp(590px, calc(100svh - var(--band-h) - var(--head-h)), 900px); }
-  .hero-stage, .hero-search { --fs: min(6.6vw, calc(var(--hh) * 0.125)); }
-  .hero-stage, .hero-cut-inner { padding-top: 12px; }
-  .hero-search { margin-top: calc(2.48 * var(--fs) + 14px); padding-bottom: 14px; }
+  .hero { padding-block: 14px; }
+  .hero-search { margin-top: 12px; }
+  .hero-title::after { margin-top: 12px; }
   .hero-search form { gap: 8px; margin-top: 6px; }
   .hero-search .date-chip { min-height: 46px; }
   .hero-field h2 { margin-bottom: 3px; }
   .answer dd > .num, .answer dd .yen .num { font-size: 34px; }
   .hero-cta { min-height: 48px; }
-}
-@media (min-width: 600px) and (max-width: 899px) {
-  .how-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 24px; padding: 0 var(--pad); }
-  .how-steps li { display: block; padding: 0; background: none !important; }
-  .how-steps img { width: 100%; }
-  .how-steps h3 { font-size: 22px; }
-  .how-steps p { font-size: 15px; }
 }
