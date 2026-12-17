@@ -6,18 +6,18 @@ import { SKUS, TOTAL_STOCK } from '../src/domain/stock'
 const D: DurationId[] = ['h3', 'h5', 'd1', 'n1']
 
 describe('料金マスタ', () => {
-  // 制作プロンプトの表をそのまま写したもの。マスタの書き間違いを検出する
+  // 2026年12月18日改定の料金表と照合する
   const table: Record<PlanId, (number | null)[]> = {
-    upper: [1680, 1780, 1980, null],
-    full: [2180, 2280, 2480, null],
-    fullS: [2480, 2680, 2980, 3980],
-    formal: [null, 3780, 4280, 5580],
-    coolbiz: [1480, 1680, 1880, null],
+    upper: [1280, 1380, 1480, null],
+    full: [1880, 2080, 2180, null],
+    fullS: [1980, 2280, 2380, 2780],
+    formal: [null, 2980, 3180, 3580],
+    coolbiz: [1480, 1580, 1680, null],
   }
   const singles: Record<SingleId, (number | null)[]> = {
-    shirt: [800, 900, 1400, null],
-    jacket: [1000, 1100, 1900, null],
-    bottom: [1200, 1300, 1800, null],
+    shirt: [800, 900, 1080, null],
+    jacket: [1000, 1100, 1280, null],
+    bottom: [1200, 1300, 1480, null],
     vest: [800, 900, 1300, null],
     shoes: [600, 700, 1100, null],
     tie: [500, 600, 800, null],
@@ -43,9 +43,9 @@ describe('料金マスタ', () => {
         if (price !== null && sum) expect(price, `${p.id} ${d}`).toBeLessThan(sum.total)
       }
   })
-  it('通年の最安セットは3時間1,680円（夏季限定の1,480円を出さない）', () => {
+  it('通年の最安セットは3時間1,280円のアッパー', () => {
     const c = cheapestYearRound()
-    expect([c.plan.id, c.duration, c.price]).toEqual(['upper', 'h3', 1680])
+    expect([c.plan.id, c.duration, c.price]).toEqual(['upper', 'h3', 1280])
   })
 })
 
@@ -57,18 +57,25 @@ describe('クールビズの期間', () => {
 })
 
 describe('単品とセットの差額', () => {
-  it('シャツ・ジャケット・ネクタイ3時間は2,300円、アッパーなら620円安い', () => {
+  it('シャツ・ジャケット・ネクタイ3時間は2,300円、アッパーなら1,020円安い', () => {
     const items: SingleId[] = ['shirt', 'jacket', 'tie']
     expect(quote({ kind: 'single', items }, 'h3')?.total).toBe(2300)
     const b = betterPlan(items, 'h3', '2026-12-18')!
-    expect([b.plan.id, b.planTotal, b.saved, b.extra]).toEqual(['upper', 1680, 620, []])
+    expect([b.plan.id, b.planTotal, b.saved, b.extra]).toEqual(['upper', 1280, 1020, []])
   })
   it('シャツとジャケットだけでもアッパーのほうが安いときは、増える品目を添えて知らせる', () => {
     const b = betterPlan(['shirt', 'jacket'], 'h3', '2026-12-18')!
-    expect([b.plan.id, b.saved, b.extra]).toEqual(['upper', 120, ['tie']])
+    expect([b.plan.id, b.saved, b.extra]).toEqual(['upper', 520, ['tie']])
   })
-  it('冬にクールビズを勧めず、夏は勧める', () => {
-    expect(betterPlan(['shirt', 'bottom'], 'h3', '2026-12-18')).toBeNull()
+  it('1dayの単品3点を改定後の料金で合計し、フルプランとの差額を出す', () => {
+    const items: SingleId[] = ['shirt', 'jacket', 'bottom']
+    expect(quote({ kind: 'single', items }, 'd1')?.total).toBe(3840)
+    expect(betterPlan(items, 'd1', '2026-12-18')).toMatchObject({
+      plan: { id: 'full' }, planTotal: 2180, saved: 1660,
+    })
+  })
+  it('冬はフル、夏はより安いクールビズを勧める', () => {
+    expect(betterPlan(['shirt', 'bottom'], 'h3', '2026-12-18')).toMatchObject({ plan: { id: 'full' }, saved: 120 })
     expect(betterPlan(['shirt', 'bottom'], 'h3', '2027-06-01')?.plan.id).toBe('coolbiz')
   })
   it('ネクタイ1点なら勧めない', () => expect(betterPlan(['tie'], 'h3', '2026-12-18')).toBeNull())

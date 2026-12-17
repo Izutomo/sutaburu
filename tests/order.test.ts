@@ -28,22 +28,23 @@ const ok = (d: Draft, db: Reservation[], t = now) => {
 }
 
 describe('完成チェックの金額と返却予定', () => {
-  it('12時受取のアッパー3時間は1,680円、15時返却', () => {
+  it('12時受取のアッパー3時間は1,280円、15時返却', () => {
     const r = ok(sized(draft(), M), [])
-    expect([r.quote.total, r.returnDate, r.returnTime]).toEqual([1680, '2026-12-18', 900])
+    expect(r.priceAsOf).toBe('2026年12月18日時点の予定料金')
+    expect([r.quote.total, r.returnDate, r.returnTime]).toEqual([1280, '2026-12-18', 900])
   })
-  it('フル+Sの1dayは2,980円で当日17時、1泊2日は3,980円で翌日17時', () => {
+  it('フル+Sの1dayは2,380円で当日17時、1泊2日は2,780円で翌日17時', () => {
     const a = ok(sized(draft({ planId: 'fullS', duration: 'd1', date: '2026-12-21' }), M), [])
     const b = ok(sized(draft({ planId: 'fullS', duration: 'n1', date: '2026-12-21' }), M), [])
-    expect([a.quote.total, a.returnDate, a.returnTime]).toEqual([2980, '2026-12-21', 1020])
-    expect([b.quote.total, b.returnDate, b.returnTime]).toEqual([3980, '2026-12-22', 1020])
+    expect([a.quote.total, a.returnDate, a.returnTime]).toEqual([2380, '2026-12-21', 1020])
+    expect([b.quote.total, b.returnDate, b.returnTime]).toEqual([2780, '2026-12-22', 1020])
   })
   it('スカートとパンプスに替えても同額', () => {
     const d = sized(draft({ planId: 'fullS', duration: 'd1', cut: 'ladies' }), {
       shirt: 'shirt-l/9号', jacket: 'jacket-l/9号', bottom: 'skirt/9号', shoes: 'pumps/24.0cm',
     })
     const r = ok(d, [])
-    expect(r.quote.total).toBe(2980)
+    expect(r.quote.total).toBe(2380)
     expect(r.lines.map((l) => l.name)).toContain('スカート')
     expect(r.lines.map((l) => l.name)).toContain('パンプス')
   })
@@ -123,14 +124,14 @@ describe('不足したときの案', () => {
     const db = shoesGone()
     expect(sizeIssues(d, db)[0]?.message).toBe('26.5cmの革靴が空いていません')
     const alt = alternatives(d, now, db)
-    expect(alt[0]).toMatchObject({ kind: 'date', date: '2026-12-21', time: 720, total: 2980 })
-    expect(alt[1]).toMatchObject({ kind: 'product', product: { planId: 'full' }, without: ['shoes'], total: 2480, diff: -500 })
+    expect(alt[0]).toMatchObject({ kind: 'date', date: '2026-12-21', time: 720, total: 2380 })
+    expect(alt[1]).toMatchObject({ kind: 'product', product: { planId: 'full' }, without: ['shoes'], total: 2180, diff: -200 })
   })
   it('1泊2日で靴が足りないときは、1dayの靴なしプランを案内する', () => {
     const one = (): Draft => draft({ mode: 'single', planId: null, items: ['shoes'], cut: null, date: '2026-12-21', sizes: { 'shoes:any': 'leather/25.0cm' } })
     const db = [ok(one(), [])]
     const d = sized(draft({ planId: 'fullS', duration: 'n1', date: '2026-12-21' }), { ...M, shoes: 'leather/25.0cm' })
-    expect(alternatives(d, now, db).find((a) => a.kind === 'product')).toMatchObject({ duration: 'd1', product: { planId: 'full' }, total: 2480 })
+    expect(alternatives(d, now, db).find((a) => a.kind === 'product')).toMatchObject({ duration: 'd1', product: { planId: 'full' }, total: 2180 })
   })
   it('品目が減るのに高くなる案は出さない', () => {
     const d = sized(draft(), { ...M, jacket: 'jacket-m/S' })

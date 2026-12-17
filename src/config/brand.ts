@@ -24,7 +24,7 @@ export const COUNTER = {
 } as const
 
 /** 料金の基準日 */
-export const PRICE_AS_OF = '2026年12月17日時点の予定料金'
+export const PRICE_AS_OF = '2026年12月18日時点の予定料金'
 
 /** 体験用の架空の利用者。実在の個人情報は入力させない */
 export const DEMO_RENTERS = [

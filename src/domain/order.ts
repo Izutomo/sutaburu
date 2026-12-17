@@ -2,7 +2,7 @@
 import { ITEMS, PLANS, type DurationId, type ItemId, type PlanId, type SingleId } from '../config/catalog'
 import { STOCK_GROUPS, type Cut, type StockGroup } from '../config/inventory'
 import { SCHEDULE } from '../config/schedule'
-import { DEMO_RENTERS } from '../config/brand'
+import { DEMO_RENTERS, PRICE_AS_OF } from '../config/brand'
 import { checkProduct, planOf, productItems, quote, stockItems, type Product, type Quote } from './pricing'
 import { checkDate, checkDuration, checkSlot, checkTiming, durationOf, earliestSlot, returnMoment } from './schedule'
 import { remaining, skuName, skuOf, SKUS, type Hold, type Sku } from './stock'
@@ -292,6 +292,8 @@ export interface Reservation {
   lines: ReservedLine[]
   skuIds: string[]
   quote: Quote
+  /** 改定前に発行した予約票では未保存 */
+  priceAsOf?: string
   renterName: string
 }
 
@@ -372,6 +374,7 @@ export function place(
       lines,
       skuIds: lines.flatMap((l) => (l.skuId ? [l.skuId] : [])),
       quote: quote(product, d.duration)!,
+      priceAsOf: PRICE_AS_OF,
       renterName: (DEMO_RENTERS.find((r) => r.id === d.renterId) ?? DEMO_RENTERS[0]).name,
     },
   }

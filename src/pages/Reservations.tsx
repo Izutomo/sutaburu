@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { BRAND, COUNTER, PRICE_AS_OF } from '../config/brand'
+import { BRAND, COUNTER } from '../config/brand'
 import { EXTENSION } from '../config/catalog'
 import { Garment, Yen } from '../components/bits'
 import { canCancel, isBeforePickup, type Reservation } from '../domain/order'
@@ -178,7 +178,7 @@ export function Ticket() {
             <p className="why">受取予定時刻を過ぎたため、この画面からは取り消せません。</p>
           )}
         </div>
-        <p className="side-note">{PRICE_AS_OF}</p>
+        <p className="side-note">{r.priceAsOf ?? '予約時点の予定料金'}</p>
       </div>
 
       {!cancelled && <dialog ref={dialog} className="dialog" aria-labelledby="cancel-h">
