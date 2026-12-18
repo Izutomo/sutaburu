@@ -83,9 +83,10 @@ export function Shell() {
           <Logo />
         </Link>
         <nav className="header-nav" aria-label="メイン">
+          <NavLink to="/about"><span>事業紹介</span></NavLink>
           <Link to="/#pricing"><span>料金</span></Link>
           <Link to="/#how"><span>借り方</span></Link>
-          <Link to="/#faq"><span>よくある質問</span></Link>
+          <Link to="/#faq" aria-label="よくある質問"><span className="faq-long">よくある質問</span><span className="faq-short">FAQ</span></Link>
           <NavLink to="/reservations">
             <span>予約を確認</span>
             {active > 0 && <span className="header-count"><span className="num">{active}</span><span className="vh">件</span></span>}

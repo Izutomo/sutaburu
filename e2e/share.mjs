@@ -38,7 +38,10 @@ for (const [name, w, h, opaque] of [['スマホ', 375, 812], ['共有ページ�
   ok(await see(f.getByRole('heading', { name: /好きな時に/ })), '表示できる')
   ok(await frame().evaluate(async () => { await document.fonts.ready; return ['400 16px', '700 16px', '800 16px'].every((x) => document.fonts.check(`${x} "LINE Seed JP"`, '好きな服')) && [...document.fonts].filter((x) => x.status === 'loaded').length >= 3 }), '書体が読み込まれる')
   ok(await frame().evaluate(() => document.querySelector('.header .logo')?.naturalWidth > 0), 'ロゴが表示される')
-  await f.getByRole('link', { name: '料金' }).click(); await tab.waitForTimeout(200)
+  await f.getByRole('link', { name: '事業紹介' }).click()
+  ok(await see(f.getByRole('heading', { name: 'Mission' })) && (await name_()) === '#about', '事業紹介へ移動')
+  ok(await frame().evaluate(() => document.documentElement.scrollWidth <= innerWidth), '事業紹介が画面幅に収まる')
+  await f.getByRole('link', { name: '料金', exact: true }).click(); await tab.waitForTimeout(200)
   ok((await name_()) === '#pricing' && await frame().evaluate(() => document.getElementById('pricing').getBoundingClientRect().top < 200), 'ヘッダーから料金へ')
   // 夜でも試せるよう、時刻を固定
   await f.locator('.demo-settings summary').click()

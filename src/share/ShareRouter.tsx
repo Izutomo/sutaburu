@@ -7,6 +7,7 @@ import { Router, type Location, type NavigationType, type Navigator, type To } f
  * 通常の起動（npm run dev / build）では使わない。
  */
 const ROUTES: Record<string, string> = {
+  about: '/about',
   reserve: '/reserve',
   'reserve-size': '/reserve/size',
   'reserve-confirm': '/reserve/confirm',

@@ -219,6 +219,7 @@ button.price-row:hover .price-name { text-decoration: underline; text-decoration
 .name h2 { font-size: clamp(26px, 7.2vw, 54px); }
 .name p { margin-top: 12px; max-width: 34em; }
 .name .btn { display: none; }
+.name .about-link { display: block; width: fit-content; margin-top: 10px; }
 @media (min-width: 900px) {
   .name { grid-template-columns: 4fr 7fr; gap: 48px; align-items: center; padding: 110px max(var(--pad), calc((100vw - 1280px) / 2)); }
   .name .logo { width: min(25vw, 360px); }

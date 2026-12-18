@@ -10,6 +10,7 @@ import './styles/home.css'
 import './styles/reserve.css'
 import { ShareRouter } from './share/ShareRouter'
 import { Shell } from './components/Shell'
+import { About } from './pages/About'
 import { Home } from './pages/Home'
 import { ReservationList, Ticket } from './pages/Reservations'
 import { StepConfirm, StepPlan, StepSize } from './reserve/ReservePages'
@@ -70,6 +71,7 @@ createRoot(document.getElementById('root')!).render(
         <Routes>
           <Route element={<Shell />}>
             <Route index element={<Home />} />
+            <Route path="about" element={<About />} />
             <Route path="reserve" element={<StepPlan />} />
             <Route path="reserve/size" element={<StepSize />} />
             <Route path="reserve/confirm" element={<StepConfirm />} />

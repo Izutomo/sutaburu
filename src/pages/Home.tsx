@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { Link } from 'react-router'
 import { BRAND } from '../config/brand'
 import { Phrases } from '../components/bits'
 import { BottomBar } from '../components/Shell'
@@ -38,6 +39,7 @@ export function Home() {
             suitable は「適切な、ふさわしい」という意味です。必要な時間だけスーツを着て、あとは好きな服で過ごす。就活のほか、インターン、発表、式典、塾講師のアルバイトにも使えます。
           </p>
           <button type="button" className="btn" onClick={() => go()}><span>空き状況を確認する</span></button>
+          <Link className="link-btn about-link" to="/about">スタブル！の想いと事業構想を読む</Link>
         </div>
       </section>
     </div>
