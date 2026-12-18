@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { productOf, sizeIssues, sizeLines, timingIssues, type Draft, type Issue } from '../domain/order'
 import { checkProduct, quote } from '../domain/pricing'
-import { checkTiming, returnMoment } from '../domain/schedule'
+import { checkTiming, earliestSlot, returnMoment } from '../domain/schedule'
 import { useNow } from '../state/clock'
 import { useDraft } from '../state/draft'
 import { useReservations } from '../state/reservations'
@@ -13,6 +13,8 @@ export function useOrder() {
   const { list } = useReservations()
   return useMemo(() => {
     const product = productOf(draft)
+    // 受取時刻が未定でも、今日の残りがすべて14時以降なら適用料金を表示する。
+    const priceTime = draft.time ?? (draft.date ? earliestSlot(draft.date, draft.duration, now) : null)
     const timingOk =
       draft.date !== null && draft.time !== null && checkTiming(draft.date, draft.time, draft.duration, now).ok
     return {
@@ -22,8 +24,9 @@ export function useOrder() {
       now,
       holds: list,
       product,
+      priceTime,
       // 選べない組み合わせ（期間外のクールビズなど）では金額を出さない
-      quote: product && checkProduct(product, draft.duration, draft.date).ok ? quote(product, draft.duration) : null,
+      quote: product && checkProduct(product, draft.duration, draft.date).ok ? quote(product, draft.duration, priceTime) : null,
       back: timingOk ? returnMoment(draft.date!, draft.time!, draft.duration) : null,
       step1: timingIssues(draft, now),
       step2: sizeIssues(draft, list),

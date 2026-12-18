@@ -1,4 +1,4 @@
-import { EXTENSION } from '../config/catalog'
+import { EXTENSION, LATE_PICKUP_NOTE } from '../config/catalog'
 import { SCHEDULE } from '../config/schedule'
 import { clock } from '../domain/time'
 
@@ -24,6 +24,7 @@ const QA: { q: string; a: string[] }[] = [
     q: 'いつまでに返せばいいですか？',
     a: [
       '3時間・5時間は、実際に受け取った時刻から数えます。予約のときに出るのは、受取予定時刻から計算した「返却予定」です。',
+      LATE_PICKUP_NOTE,
       `1dayは受取当日の${RETURN}、1泊2日は翌日の${RETURN}までです。翌日が休業日の場合、1泊2日は選べません。`,
     ],
   },

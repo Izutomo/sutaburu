@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { PRICE_AS_OF } from '../config/brand'
-import { DURATIONS, EXTENSION, ITEMS, PLANS, SINGLE_IDS, SINGLE_PRICES, type DurationId, type Plan, type SingleId } from '../config/catalog'
+import { DURATIONS, EXTENSION, ITEMS, LATE_PICKUP_NOTE, PLANS, SINGLE_IDS, SINGLE_PRICES, type DurationId, type Plan, type SingleId } from '../config/catalog'
 import { Garment, GarmentRow, ItemNames, Yen } from '../components/bits'
 import type { Draft } from '../domain/order'
 import { cheapestYearRound } from '../domain/pricing'
@@ -27,6 +27,7 @@ export function Pricing({ go, initial }: { go: Go; initial: DurationId }) {
       <Switcher go={go} initial={initial} />
       <Table go={go} />
       <ul className="pricing-notes">
+        <li>{LATE_PICKUP_NOTE}</li>
         <li>{PRICE_AS_OF}です。当日の予約も同じ料金です。</li>
         <li>返却が遅れるときの延長料金：{EXTENSION.hourly}{EXTENSION.daily}</li>
         <li>レディース型では、パンツをスカートに、革靴をパンプスに、同じ料金で替えられます。</li>

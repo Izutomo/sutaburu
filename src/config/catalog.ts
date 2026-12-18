@@ -27,8 +27,12 @@ export interface Duration {
 const DAY_DUE = clock(SCHEDULE.dayReturnMinutes)
 const CLOSE = clock(SCHEDULE.closeMinutes)
 
+export const SHORT_RENTAL_MINUTES = 180
+export const LATE_PICKUP = SCHEDULE.closeMinutes - SHORT_RENTAL_MINUTES
+export const LATE_PICKUP_NOTE = `${clock(LATE_PICKUP)}以降に受け取り、当日${CLOSE}までに返却する場合は、1dayを選んでも3時間料金です。3時間料金のないフォーマルプランは対象外です。`
+
 export const DURATIONS: readonly Duration[] = [
-  { id: 'h3', label: '3時間', minutes: 180, nights: 0, due: '受取から3時間後まで' },
+  { id: 'h3', label: '3時間', minutes: SHORT_RENTAL_MINUTES, nights: 0, due: `最長3時間・当日${CLOSE}まで` },
   { id: 'h5', label: '5時間', minutes: 300, nights: 0, due: '受取から5時間後まで' },
   { id: 'd1', label: '1day', minutes: null, nights: 0, due: `受取当日の${DAY_DUE}まで` },
   { id: 'n1', label: '1泊2日', minutes: null, nights: 1, due: `翌日の${DAY_DUE}まで` },

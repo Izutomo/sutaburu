@@ -54,7 +54,8 @@ export function UseCases({ draft, set, go, now }: { draft: Draft; set: (p: Parti
         <ul className="use-list" ref={list}>
           {USE_CASES.map((u) => {
             const on = u.id === open
-            const total = quote(productOfCase(u), u.duration)!.total
+            const time = draft.time ?? (draft.date ? earliestSlot(draft.date, u.duration, now) : null)
+            const total = quote(productOfCase(u), u.duration, time)!.total
             return (
               <li key={u.id} data-on={on || undefined}>
                 <button type="button" className="use-pick" aria-pressed={on && holds(draft, u)} onClick={() => pick(u)}>
@@ -90,7 +91,6 @@ function Detail({
   // 反映後に利用時間を変えていれば、その時間で見せる
   const mine = holds(draft, u)
   const duration = mine && quote(product, draft.duration) ? draft.duration : u.duration
-  const total = quote(product, duration)!.total
   const items = productItems(product)
   const date = draft.date
   const dateNg = date ? checkDate(date, now) : null
@@ -105,6 +105,7 @@ function Detail({
         : null
   const ok = !problem && date !== null
   const time = ok ? (draft.time ?? earliestSlot(date, duration, now)) : null
+  const total = quote(product, duration, time)!.total
   const back = ok && time !== null ? returnMoment(date, time, duration) : null
 
   return (
@@ -120,7 +121,7 @@ function Detail({
             <p className="use-change">
               利用時間を{durationOf(before).label}から{durationOf(duration).label}に変えました。
               <button type="button" className="link-btn" onClick={() => { set({ duration: before }); onUndo() }}>
-                {durationOf(before).label}（{yen(quote(product, before)!.total)}）に戻す
+                {durationOf(before).label}（{yen(quote(product, before, time)!.total)}）に戻す
               </button>
             </p>
           )}
@@ -152,21 +153,21 @@ function Candidates({ product, duration, draft, now, set }: { product: Product; 
   const date = draft.date!
   const base = asDraft(product)
   const out: { key: string; label: string; patch: Partial<Draft> }[] = []
-  const price = (d: DurationId) => yen(quote(product, d)!.total)
+  const price = (d: DurationId, time: number | null) => yen(quote(product, d, time)!.total)
   if (checkDate(date, now).ok) {
     // 過ぎた時刻なら次の枠、返却が間に合わないならいちばん近い早い枠
     const open = SLOTS.filter((t) => checkTiming(date, t, duration, now).ok)
     const slot = draft.time !== null ? (open.find((t) => t >= draft.time!) ?? open.at(-1)) : undefined
     if (slot !== undefined)
-      out.push({ key: 'time', label: `受取を${clock(slot)}に変える（${durationOf(duration).label} ${price(duration)}）`, patch: { ...base, duration, time: slot } })
+      out.push({ key: 'time', label: `受取を${clock(slot)}に変える（${durationOf(duration).label} ${price(duration, slot)}）`, patch: { ...base, duration, time: slot } })
     if (duration !== 'd1' && quote(product, 'd1') && checkDuration('d1', date, null, now).ok) {
       const keep = draft.time !== null && checkTiming(date, draft.time, 'd1', now).ok
-      out.push({ key: 'day', label: `1dayに変える（${clock(SCHEDULE.dayReturnMinutes)}まで ${price('d1')}）`, patch: { ...base, duration: 'd1', time: keep ? draft.time : null } })
+      out.push({ key: 'day', label: `1dayに変える（${clock(SCHEDULE.dayReturnMinutes)}まで ${price('d1', keep ? draft.time : earliestSlot(date, 'd1', now))}）`, patch: { ...base, duration: 'd1', time: keep ? draft.time : null } })
     }
   }
   const next = nextDateForProduct(product, duration, now, date > now.date ? addDays(date, 1) : now.date)
   if (next && next.date !== date)
-    out.push({ key: 'date', label: `受取日を${shortDate(next.date)}に変える（${durationOf(duration).label} ${price(duration)}）`, patch: { ...base, duration, date: next.date, time: null } })
+    out.push({ key: 'date', label: `受取日を${shortDate(next.date)}に変える（${durationOf(duration).label} ${price(duration, next.time)}）`, patch: { ...base, duration, date: next.date, time: null } })
   return (
     <ul className="use-cands">
       {out.map((c) => (

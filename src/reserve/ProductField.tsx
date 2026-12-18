@@ -1,9 +1,9 @@
 import { useId, useRef, type KeyboardEvent } from 'react'
-import { DURATIONS, ITEMS, PLANS, SINGLE_IDS, SINGLE_PRICES, type DurationId, type ItemId, type Plan, type SingleId } from '../config/catalog'
+import { DURATIONS, ITEMS, PLANS, SINGLE_IDS, type DurationId, type ItemId, type Plan, type SingleId } from '../config/catalog'
 import { SCHEDULE } from '../config/schedule'
 import { Garment, GarmentRow, ItemNames, Yen } from '../components/bits'
 import { keepTime, nextDateForProduct } from '../domain/order'
-import { betterPlan, checkProduct, checkSeason, stockItems } from '../domain/pricing'
+import { betterPlan, checkProduct, checkSeason, quote, stockItems } from '../domain/pricing'
 import { checkDate, checkDuration, durationOf, returnMoment } from '../domain/schedule'
 import { remainingOfItem } from '../domain/stock'
 import { clock, shortDate, yen } from '../domain/time'
@@ -69,8 +69,9 @@ function Plans({ order, onNotice }: { order: Order; onNotice: (text: string) => 
   return (
     <ul className="plans">
       {PLANS.map((plan) => {
-        const check = checkProduct({ kind: 'plan', planId: plan.id }, draft.duration, draft.date)
-        const price = plan.prices[draft.duration]
+        const product = { kind: 'plan' as const, planId: plan.id }
+        const check = checkProduct(product, draft.duration, draft.date)
+        const price = quote(product, draft.duration, order.priceTime)?.total ?? null
         const checked = draft.planId === plan.id
         return (
           <li key={plan.id} className="plan-item">
@@ -131,7 +132,7 @@ export function PlanWhy({ plan, reason, order, onNotice }: { plan: Plan; reason:
 
   const next = seasonNg && draft.date ? nextDateForProduct(product, target, now, draft.date) : null
   const label = durationOf(target).label
-  const price = yen(plan.prices[target]!)
+  const price = yen(quote(product, target, seasonNg ? draft.time : order.priceTime)!.total)
   const swap = target !== draft.duration
   const apply = (date: string | null, what: string) => {
     const kept = keepTime(draft.time, date, target, now)
@@ -164,7 +165,7 @@ export function PlanWhy({ plan, reason, order, onNotice }: { plan: Plan; reason:
 function Singles({ order, onNotice }: { order: Order; onNotice: (text: string) => void }) {
   const { draft, patch, now, holds } = order
   const none = draft.duration === 'n1'
-  const found = betterPlan(draft.items, draft.duration, draft.date)
+  const found = betterPlan(draft.items, draft.duration, draft.date, order.priceTime)
   // 増える品目が在庫切れなら、予約できなくなるセットは勧めない
   const free = (i: SingleId) =>
     !draft.date || remainingOfItem(i, draft.date, returnMoment(draft.date, draft.time ?? SCHEDULE.openMinutes, draft.duration).date, holds) > 0
@@ -192,7 +193,7 @@ function Singles({ order, onNotice }: { order: Order; onNotice: (text: string) =
       )}
       <ul className="singles">
         {SINGLE_IDS.map((i) => {
-          const price = SINGLE_PRICES[i][draft.duration]
+          const price = quote({ kind: 'single', items: [i] }, draft.duration, order.priceTime)?.total ?? null
           const checked = draft.items.includes(i)
           return (
             <li key={i}>

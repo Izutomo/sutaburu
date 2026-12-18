@@ -27,7 +27,10 @@ export const SLOTS: readonly number[] = Array.from(
 /** 受取予定から返却予定を計算する。可否の判定はしない */
 export function returnMoment(date: string, time: number, durationId: DurationId): Moment {
   const d = durationOf(durationId)
-  if (d.minutes !== null) return { date, minutes: time + d.minutes }
+  if (d.minutes !== null) {
+    const due = time + d.minutes
+    return { date, minutes: durationId === 'h3' ? Math.min(due, SCHEDULE.closeMinutes) : due }
+  }
   return { date: addDays(date, d.nights), minutes: SCHEDULE.dayReturnMinutes }
 }
 
@@ -102,7 +105,7 @@ export function upcomingDates(now: Moment, count: number): string[] {
   return out
 }
 
-/** 実際に使える時間の説明（1dayを遅い時刻に受け取るときの注意に使う） */
+/** 実際に使える時間の説明（閉店までの時間が短い場合に表示） */
 export function usableSpan(date: string, time: number, durationId: DurationId): string {
   const back = returnMoment(date, time, durationId)
   return spanLabel(daysBetween(date, back.date) * 1440 + back.minutes - time)

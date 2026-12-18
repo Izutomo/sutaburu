@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { BRAND, COUNTER, DEMO_RENTERS, PRICE_AS_OF } from '../config/brand'
-import { EXTENSION } from '../config/catalog'
+import { EXTENSION, LATE_PICKUP, LATE_PICKUP_NOTE } from '../config/catalog'
 import { SCHEDULE } from '../config/schedule'
 import { BottomBar } from '../components/Shell'
 import { FieldHead, Garment, Yen } from '../components/bits'
 import { keepTime, productTitle, reservedLines, type Issue } from '../domain/order'
-import { checkProduct, planOf } from '../domain/pricing'
+import { billingDuration, checkProduct, planOf, rentalLabel } from '../domain/pricing'
 import { checkDuration, durationOf, usableSpan } from '../domain/schedule'
 import { clock, fullDate, longDate, shortDate } from '../domain/time'
 import { useFreshDate } from '../state/draft'
@@ -199,7 +199,7 @@ export function StepPlan() {
       <section className="field" id="time" aria-labelledby="time-h">
         <FieldHead id="time" error={err('time')}>受取予定時刻</FieldHead>
         <p className="field-help" id="time-help">
-          窓口の営業時間（仮）は平日{clock(SCHEDULE.openMinutes)}〜{clock(SCHEDULE.closeMinutes)}です。3時間・5時間は、実際に受け取った時刻から数えます。
+          窓口の営業時間（仮）は平日{clock(SCHEDULE.openMinutes)}〜{clock(SCHEDULE.closeMinutes)}です。{LATE_PICKUP_NOTE}
         </p>
         <TimeField
           error={err('time')}
@@ -214,8 +214,11 @@ export function StepPlan() {
             document.getElementById('time-h')?.focus({ preventScroll: true })
           }}
         />
-        {back && draft.time !== null && draft.date && draft.duration === 'd1' && draft.time > 14 * 60 && (
-          <p className="why">この時刻に受け取ると、使えるのは{usableSpan(draft.date, draft.time, 'd1')}です。</p>
+        {back && draft.time !== null && draft.date && (draft.duration === 'd1' || draft.duration === 'h3') && draft.time >= LATE_PICKUP && (
+          <p className="why" role="status">
+            {product && draft.duration === 'd1' && billingDuration(product, draft.duration, draft.time) === 'h3' && '3時間料金を適用しました。'}
+            返却は{clock(back.minutes)}までです。利用可能時間は{usableSpan(draft.date, draft.time, draft.duration)}です。
+          </p>
         )}
       </section>
 
@@ -314,7 +317,9 @@ export function StepConfirm() {
         </Row>
         <Row label="返却予定" to="/reserve#duration" edit="利用時間">
           <b className="review-when is-back">{fullDate(back.date)} <span className="num">{clock(back.minutes)}</span></b>
-          <span>{durationOf(draft.duration).label}（{durationOf(draft.duration).due}）</span>
+          <span>{draft.duration === 'h3' && draft.time! >= LATE_PICKUP
+            ? `3時間料金（利用可能時間 ${usableSpan(draft.date!, draft.time!, draft.duration)}）`
+            : `${durationOf(draft.duration).label}（${durationOf(draft.duration).due}）`}</span>
         </Row>
         <Row label="受取・返却の窓口">
           <b>{COUNTER.desk}</b>
@@ -333,7 +338,7 @@ export function StepConfirm() {
         <Row label="料金">
           <ul className="review-price">
             {quote.lines.map((l) => (
-              <li key={l.label}><span>{l.label}（{durationOf(draft.duration).label}）</span><Yen value={l.amount} /></li>
+              <li key={l.label}><span>{l.label}（{rentalLabel(product, draft.duration, draft.time)}）</span><Yen value={l.amount} /></li>
             ))}
             <li className="is-total"><span>合計</span><Yen value={quote.total} /></li>
           </ul>

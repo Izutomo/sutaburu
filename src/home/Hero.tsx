@@ -1,10 +1,10 @@
 import { BRAND } from '../config/brand'
-import { PLANS } from '../config/catalog'
+import { LATE_PICKUP, PLANS } from '../config/catalog'
 import campus from '../art/campus.webp'
 import { Phrases, Tight, Yen } from '../components/bits'
 import { SCHEDULE } from '../config/schedule'
 import { productGist, productOf, type Draft } from '../domain/order'
-import { checkProduct, quote, type Product } from '../domain/pricing'
+import { billingDuration, checkProduct, quote, type Product } from '../domain/pricing'
 import { checkDate, checkDuration, checkTiming, closedReason, durationOf, earliestSlot, returnMoment } from '../domain/schedule'
 import { clock, shortDate, type Moment } from '../domain/time'
 import { DateField } from '../reserve/DateField'
@@ -72,7 +72,8 @@ function answerOf(draft: Draft, now: Moment) {
     /** 選んでいた受取時刻が、今の条件では使えないときの理由 */
     lost: kept && !kept.ok ? `選択中の${clock(draft.time!)}受取は使えません。${kept.reason}。` : null,
     gist: productGist(shown),
-    total: quote(shown, duration)?.total ?? null,
+    total: quote(shown, duration, time)?.total ?? null,
+    lateRate: time >= LATE_PICKUP && billingDuration(shown, duration, time) === 'h3',
     /** 選んだ商品が、この日時では借りられないときの理由 */
     problem: fit && !fit.ok ? fit.reason : null,
   }
@@ -114,6 +115,7 @@ function Answer({ draft, now, set }: { draft: Draft; now: Moment; set: (p: Parti
           )}
         </p>
       )}
+      {!a.problem && a.lateRate && <p className="answer-next">当日{clock(a.back.minutes)}までの返却で3時間料金です。</p>}
       {a.lost && <p className="answer-next">{a.lost}</p>}
       <p className="answer-when">
         {dayName(date, now)}の{a.kept ? '' : 'いちばん早い枠、'}<b className="num">{clock(a.time)}</b>に受け取ると

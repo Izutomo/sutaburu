@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { BRAND, COUNTER } from '../config/brand'
-import { EXTENSION } from '../config/catalog'
+import { EXTENSION, LATE_PICKUP } from '../config/catalog'
 import { Garment, Yen } from '../components/bits'
 import { canCancel, isBeforePickup, type Reservation } from '../domain/order'
 import { clock, fullDate, isBefore, longDate, monthDay, shortDate, weekdayName, type Moment } from '../domain/time'
@@ -158,8 +158,8 @@ export function Ticket() {
           <section>
             <h2>返却について</h2>
             <p>
-              {r.duration === 'h3' || r.duration === 'h5'
-                ? `返却期限は、実際に受け取った時刻から${r.durationLabel}後です。上の時刻は、予定どおりに受け取った場合のものです。`
+              {(r.duration === 'h3' && r.pickupTime < LATE_PICKUP) || r.duration === 'h5'
+                ? `返却期限は、実際に受け取った時刻から${r.durationLabel}後です。当日の閉店までに返してください。上の時刻は、予定どおりに受け取った場合のものです。`
                 : `${fullDate(r.returnDate)} ${clock(r.returnTime)}までに窓口へ返してください。`}
               洗わずにそのまま返せます。
             </p>

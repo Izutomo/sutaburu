@@ -49,6 +49,24 @@ describe('料金マスタ', () => {
   })
 })
 
+describe('14時以降の当日返却', () => {
+  it('13:45は通常料金、14:00以降は3時間の設定がある商品だけ3時間料金', () => {
+    for (const plan of PLANS) {
+      const product = { kind: 'plan' as const, planId: plan.id }
+      expect(quote(product, 'd1', 825)?.total).toBe(plan.prices.d1)
+      for (const time of [840, 915, 1005]) {
+        expect(quote(product, 'd1', time)?.total).toBe(plan.prices.h3 ?? plan.prices.d1)
+        expect(quote(product, 'n1', time)?.total ?? null).toBe(plan.prices.n1)
+      }
+    }
+  })
+  it('単品料金とおすすめセットの差額も同じ時刻で計算する', () => {
+    const items: SingleId[] = ['shirt', 'jacket', 'tie']
+    expect(quote({ kind: 'single', items }, 'd1', 915)?.total).toBe(2300)
+    expect(betterPlan(items, 'd1', '2026-12-18', 915)).toMatchObject({ planTotal: 1280, saved: 1020 })
+  })
+})
+
 describe('クールビズの期間', () => {
   const on = (date: string) => checkProduct({ kind: 'plan', planId: 'coolbiz' }, 'h3', date).ok
   it('5月と9月は選べ、4月と10月は選べない', () => {

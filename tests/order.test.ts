@@ -43,6 +43,12 @@ describe('完成チェックの金額と返却予定', () => {
     const r = ok(sized(draft({ time: 11 * 60 + 45, duration: 'h5' }), M), [])
     expect([r.pickupTime, r.returnTime]).toEqual([11 * 60 + 45, 16 * 60 + 45])
   })
+  it('15:15受取は3時間・1dayのどちらも1,280円で当日17時返却', () => {
+    for (const duration of ['h3', 'd1'] as const) {
+      const r = ok(sized(draft({ time: 915, duration }), M), [])
+      expect(r).toMatchObject({ pickupTime: 915, returnTime: 1020, returnDate: r.pickupDate, quote: { total: 1280 }, durationLabel: '3時間料金' })
+    }
+  })
   it('スカートとパンプスに替えても同額', () => {
     const d = sized(draft({ planId: 'fullS', duration: 'd1', cut: 'ladies' }), {
       shirt: 'shirt-l/9号', jacket: 'jacket-l/9号', bottom: 'skirt/9号', shoes: 'pumps/24.0cm',

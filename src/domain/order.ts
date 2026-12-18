@@ -3,8 +3,8 @@ import { ITEMS, PLANS, type DurationId, type ItemId, type PlanId, type SingleId 
 import { STOCK_GROUPS, type Cut, type StockGroup } from '../config/inventory'
 import { SCHEDULE } from '../config/schedule'
 import { DEMO_RENTERS, PRICE_AS_OF } from '../config/brand'
-import { checkProduct, planOf, productItems, quote, stockItems, type Product, type Quote } from './pricing'
-import { checkDate, checkDuration, checkSlot, checkTiming, durationOf, earliestSlot, returnMoment } from './schedule'
+import { checkProduct, planOf, productItems, quote, rentalLabel, stockItems, type Product, type Quote } from './pricing'
+import { checkDate, checkDuration, checkSlot, checkTiming, earliestSlot, returnMoment } from './schedule'
 import { remaining, skuName, skuOf, SKUS, type Hold, type Sku } from './stock'
 import { addDays, isBefore, shortDate, type Moment } from './time'
 
@@ -209,7 +209,7 @@ export function nextDateWithStock(d: Draft, now: Moment, holds: readonly Hold[])
 
 export function alternatives(d: Draft, now: Moment, holds: readonly Hold[]): Alternative[] {
   const product = productOf(d)
-  const current = product && quote(product, d.duration)
+  const current = product && quote(product, d.duration, d.time)
   if (!product || !current || !d.date) return []
   const lines = sizeLines(d, holds)
   const short = shortages(lines).map((l) => l.item)
@@ -222,7 +222,7 @@ export function alternatives(d: Draft, now: Moment, holds: readonly Hold[]): Alt
   const items = productItems(product)
   const rest = stockItems(items).filter((i) => !short.includes(i))
   const add = (p: Product, duration: DurationId) => {
-    const q = quote(p, duration)
+    const q = quote(p, duration, d.time)
     if (!q) return
     const kept = productItems(p)
     out.push({
@@ -368,12 +368,12 @@ export function place(
       returnDate: back.date,
       returnTime: back.minutes,
       duration: d.duration,
-      durationLabel: durationOf(d.duration).label,
+      durationLabel: rentalLabel(product, d.duration, d.time),
       title: productTitle(product),
       draft: d,
       lines,
       skuIds: lines.flatMap((l) => (l.skuId ? [l.skuId] : [])),
-      quote: quote(product, d.duration)!,
+      quote: quote(product, d.duration, d.time)!,
       priceAsOf: PRICE_AS_OF,
       renterName: (DEMO_RENTERS.find((r) => r.id === d.renterId) ?? DEMO_RENTERS[0]).name,
     },

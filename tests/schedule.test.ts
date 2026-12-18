@@ -24,6 +24,11 @@ describe('返却予定', () => {
     expect(returnMoment(FRI, NOON, 'h3')).toEqual(at(FRI, '15:00'))
     expect(returnMoment(FRI, NOON, 'h5')).toEqual(at(FRI, '17:00'))
   })
+  it('3時間の返却期限は受取の3時間後と17時の早い方', () => {
+    expect(returnMoment(FRI, 825, 'h3')).toEqual(at(FRI, '16:45'))
+    for (const time of SLOTS.filter((t) => t >= 840))
+      expect(returnMoment(FRI, time, 'h3')).toEqual(at(FRI, '17:00'))
+  })
   it('1dayは当日17時、1泊2日は翌日17時', () => {
     expect(returnMoment(MON, NOON, 'd1')).toEqual(at(MON, '17:00'))
     expect(returnMoment(MON, NOON, 'n1')).toEqual(at('2026-12-22', '17:00'))
@@ -54,8 +59,9 @@ describe('営業日', () => {
     expect(nextDateFor('h3', at(THU, '21:52'))).toEqual({ date: FRI, time: 540 })
   })
   it('金曜の夜なら次は月曜', () => expect(nextDateFor('h3', at(FRI, '20:00'))?.date).toBe(MON))
-  it('当日の14時を過ぎると3時間は翌営業日、1dayは当日', () => {
-    expect(nextDateFor('h3', at(THU, '14:01'))?.date).toBe(FRI)
+  it('14時以降も3時間と1dayを当日受付', () => {
+    expect(nextDateFor('h3', at(THU, '14:01'))).toEqual({ date: THU, time: 855 })
+    expect(nextDateFor('h3', at(THU, '16:46'))).toEqual({ date: FRI, time: 540 })
     expect(nextDateFor('d1', at(THU, '14:01'))).toEqual({ date: THU, time: 14 * 60 + 15 })
   })
 })
@@ -76,7 +82,9 @@ describe('受取枠', () => {
     expect(checkSlot(FRI, 610, 'h3', now)).toEqual({ ok: false, reason: '受取時刻は15分刻みです' })
     expect(checkSlot(THU, 615, 'h3', now).ok).toBe(true)
     expect(checkSlot(FRI, 14 * 60, 'h3', now).ok).toBe(true)
-    expect(checkSlot(FRI, 14 * 60 + 15, 'h3', now)).toEqual({ ok: false, reason: '返却が17:15になり、17:00を過ぎます', code: 'late' })
+    expect(checkSlot(FRI, 14 * 60 + 15, 'h3', now).ok).toBe(true)
+    expect(checkSlot(FRI, 16 * 60 + 45, 'h3', now).ok).toBe(true)
+    expect(checkSlot(FRI, 17 * 60, 'h3', now).ok).toBe(false)
     expect(checkSlot(FRI, 12 * 60 + 15, 'h5', now).ok).toBe(false)
     expect(checkSlot(FRI, 16 * 60 + 45, 'd1', now).ok).toBe(true)
   })
