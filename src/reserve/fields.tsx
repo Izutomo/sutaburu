@@ -47,49 +47,44 @@ export function DurationField({
 
 /** 受取予定時刻。枠ごとに返却予定も見せる */
 export function TimeField({
-  date, duration, value, onChange, now, onSwitchDuration,
+  date, duration, value, onChange, now, onSwitchDuration, error,
 }: {
   date: string | null
   duration: DurationId
+  error: string | undefined
   value: number | null
   onChange: (t: number) => void
   now: Moment
   onSwitchDuration: (d: DurationId) => void
 }) {
-  const group = useId()
   if (!date || !checkDate(date, now).ok) return <p className="why">先に受取日を選んでください。</p>
   const rows = SLOTS.map((t) => ({ t, check: checkSlot(date, t, duration, now) }))
-  const past = rows.some((r) => !r.check.ok && r.check.code === 'past')
+  const available = checkDuration(duration, date, null, now).ok ? rows.filter((r) => r.check.ok) : []
+  const invalidTime = value !== null && !available.some((r) => r.t === value)
   const late = rows.find((r) => !r.check.ok && r.check.code === 'late')
   const d = DURATIONS.find((x) => x.id === duration)!
   const dayOk = late && checkDuration('d1', date, late.t, now).ok
   return (
     <>
-      <div className="slots" role="radiogroup" aria-label="受取予定時刻">
-        {rows.map(({ t, check }) => {
-          const back = returnMoment(date, t, duration)
-          return (
-            <label key={t} className="pick slot" data-off={!check.ok || undefined}>
-              <input
-                type="radio"
-                className="vh"
-                name={group}
-                value={t}
-                checked={value === t}
-                disabled={!check.ok}
-                onChange={() => onChange(t)}
-              />
-              <span className="num slot-time">{clock(t)}</span>
-              <span className="slot-back">
-                {check.ok
-                  ? `${d.nights ? '翌' : ''}${clock(back.minutes)}返却`
-                  : check.code === 'past' ? '受付終了' : '返却不可'}
-              </span>
-            </label>
-          )
-        })}
-      </div>
-      {past && <p className="why">{clock(now.minutes)}より前の枠は、受付時刻を過ぎています。</p>}
+      <select
+        className="pickup-time"
+        aria-labelledby="time-h"
+        aria-describedby={error ? 'time-e time-help' : 'time-help'}
+        aria-invalid={error ? true : undefined}
+        value={value ?? ''}
+        disabled={!available.length}
+        onChange={(event) => onChange(Number(event.currentTarget.value))}
+      >
+        <option value="" disabled>
+          {available.length ? `時刻を選択（${SCHEDULE.slotMinutes}分刻み）` : '選べる時刻がありません'}
+        </option>
+        {invalidTime && <option value={value} disabled>{clock(value)} は選べません</option>}
+        {available.map(({ t }) => (
+          <option key={t} value={t}>
+            {clock(t)} 受取 → {d.nights ? '翌日' : ''}{clock(returnMoment(date, t, duration).minutes)} 返却
+          </option>
+        ))}
+      </select>
       {late && (
         <p className="why">
           {clock(late.t)}以降の受取は、{d.label}だと返却が{clock(SCHEDULE.closeMinutes)}を過ぎるため選べません。

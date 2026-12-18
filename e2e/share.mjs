@@ -47,7 +47,7 @@ for (const [name, w, h, opaque] of [['スマホ', 375, 812], ['共有ページ�
   ok(await see(f.getByText('現在時刻を固定しました')), '時刻を固定できる')
   await f.locator(mob ? '.home .bottom-bar .btn' : '.hero-cta').click()
   ok(await see(f.locator('#date')) && (await name_()) === '#reserve', '予約へ進む')
-  await f.locator('.slot', { has: f.locator('.slot-time', { hasText: /^12:00$/ }) }).click()
+  await f.getByRole('combobox', { name: '受取予定時刻' }).selectOption(String(12 * 60 + 45))
   await f.locator('.plan', { hasText: 'アッパープラン' }).click()
   await next(); await see(f.locator('#sizes'))
   await f.locator('.cut').first().click()

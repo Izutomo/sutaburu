@@ -39,6 +39,10 @@ describe('完成チェックの金額と返却予定', () => {
     expect([a.quote.total, a.returnDate, a.returnTime]).toEqual([2380, '2026-12-21', 1020])
     expect([b.quote.total, b.returnDate, b.returnTime]).toEqual([2780, '2026-12-22', 1020])
   })
+  it('15分単位の受取と返却を予約票に保存する', () => {
+    const r = ok(sized(draft({ time: 11 * 60 + 45, duration: 'h5' }), M), [])
+    expect([r.pickupTime, r.returnTime]).toEqual([11 * 60 + 45, 16 * 60 + 45])
+  })
   it('スカートとパンプスに替えても同額', () => {
     const d = sized(draft({ planId: 'fullS', duration: 'd1', cut: 'ladies' }), {
       shirt: 'shirt-l/9号', jacket: 'jacket-l/9号', bottom: 'skirt/9号', shoes: 'pumps/24.0cm',

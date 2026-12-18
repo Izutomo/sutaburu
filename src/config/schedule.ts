@@ -6,7 +6,7 @@ export const SCHEDULE = {
   closeMinutes: 17 * 60,
   /** 1day・1泊2日の返却時刻 */
   dayReturnMinutes: 17 * 60,
-  slotMinutes: 30,
+  slotMinutes: 15,
   /** 休業する曜日（0=日曜, 6=土曜） */
   closedWeekdays: [0, 6] as readonly number[],
   /** 何日先まで予約を受け付けるか */

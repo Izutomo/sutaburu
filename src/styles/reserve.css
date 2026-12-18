@@ -20,12 +20,14 @@
 .back-link a { display: inline-flex; min-height: 44px; align-items: center; }
 .reserve-side { display: none; }
 
-.slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-@media (min-width: 720px) and (max-width: 899px), (min-width: 1100px) { .slots { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
-.slot { display: grid; place-items: center; align-content: center; min-height: 56px; padding: 4px 2px; }
-.slot-time { font-size: 21px; }
-.slot-back { font-size: 12px; line-height: 1.4; white-space: nowrap; }
-.slot[data-off] .slot-time { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.pickup-time {
+  width: 100%; max-width: 26rem; min-height: 52px; padding: 10px 12px;
+  font: inherit; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: var(--navy); background-color: var(--paper); border: 2px solid var(--navy); border-radius: 0;
+  cursor: pointer;
+}
+.pickup-time[aria-invalid="true"] { border-color: var(--ver-ink); }
+.pickup-time:disabled { background-color: var(--mist); border-color: var(--line); color: var(--sub); cursor: default; }
 
 .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 4px solid var(--navy); }
 .tab { min-height: 48px; text-align: center; font-weight: 700; font-size: 15.5px; color: var(--sub); }
@@ -138,7 +140,6 @@
   .reserve .bottom-bar .btn { padding-inline: 14px; font-size: 12.5px; min-width: 0; }
   .bar-back .num { font-size: 19px; }
   .progress li { font-size: 10px; }
-  .slot-back { font-size: 11px; }
   .bar-facts dt { font-size: 11px; }
 }
 

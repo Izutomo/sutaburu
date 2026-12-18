@@ -48,30 +48,37 @@ describe('営業日', () => {
     expect(checkDuration('n1', '2027-12-31', null, at('2027-01-12', '10:00')).ok).toBe(false)
   })
   it('最後の受取枠を過ぎたら、当日は選べず次の営業日を案内する', () => {
-    expect(checkDate(THU, at(THU, '16:30')).ok).toBe(true)
-    expect(checkDate(THU, at(THU, '16:31')).ok).toBe(false)
+    expect(checkDate(THU, at(THU, '16:45')).ok).toBe(true)
+    expect(checkDate(THU, at(THU, '16:46')).ok).toBe(false)
     expect(upcomingDates(at(THU, '21:52'), 3)).toEqual([FRI, MON, '2026-12-22'])
     expect(nextDateFor('h3', at(THU, '21:52'))).toEqual({ date: FRI, time: 540 })
   })
   it('金曜の夜なら次は月曜', () => expect(nextDateFor('h3', at(FRI, '20:00'))?.date).toBe(MON))
   it('当日の14時を過ぎると3時間は翌営業日、1dayは当日', () => {
     expect(nextDateFor('h3', at(THU, '14:01'))?.date).toBe(FRI)
-    expect(nextDateFor('d1', at(THU, '14:01'))).toEqual({ date: THU, time: 14 * 60 + 30 })
+    expect(nextDateFor('d1', at(THU, '14:01'))).toEqual({ date: THU, time: 14 * 60 + 15 })
   })
 })
 
 describe('受取枠', () => {
   const now = at(THU, '10:10')
-  it('9:00から16:30まで30分刻みで16枠', () => expect([SLOTS.length, SLOTS[0], SLOTS.at(-1)]).toEqual([16, 540, 990]))
+  it('9:00から16:45まで15分刻みで32枠', () => {
+    expect(SLOTS).toEqual(Array.from({ length: 32 }, (_, i) => 540 + i * 15))
+  })
+  it('11:10には11:15を、16:31には16:45を案内する', () => {
+    expect(nextDateFor('h3', at(THU, '11:10'))).toEqual({ date: THU, time: 675 })
+    expect(nextDateFor('d1', at(THU, '16:31'))).toEqual({ date: THU, time: 1005 })
+  })
   it('過去、営業時間外、刻みの外、返却できない枠には理由が付く', () => {
     expect(checkSlot(THU, 10 * 60, 'h3', now)).toEqual({ ok: false, reason: '受付時刻を過ぎました', code: 'past' })
     expect(checkSlot(FRI, 8 * 60, 'h3', now).ok).toBe(false)
     expect(checkSlot(FRI, 17 * 60, 'd1', now).ok).toBe(false)
-    expect(checkSlot(FRI, 615, 'h3', now).ok).toBe(false)
+    expect(checkSlot(FRI, 610, 'h3', now)).toEqual({ ok: false, reason: '受取時刻は15分刻みです' })
+    expect(checkSlot(THU, 615, 'h3', now).ok).toBe(true)
     expect(checkSlot(FRI, 14 * 60, 'h3', now).ok).toBe(true)
-    expect(checkSlot(FRI, 14 * 60 + 30, 'h3', now)).toEqual({ ok: false, reason: '返却が17:30になり、17:00を過ぎます', code: 'late' })
-    expect(checkSlot(FRI, 12 * 60 + 30, 'h5', now).ok).toBe(false)
-    expect(checkSlot(FRI, 16 * 60 + 30, 'd1', now).ok).toBe(true)
+    expect(checkSlot(FRI, 14 * 60 + 15, 'h3', now)).toEqual({ ok: false, reason: '返却が17:15になり、17:00を過ぎます', code: 'late' })
+    expect(checkSlot(FRI, 12 * 60 + 15, 'h5', now).ok).toBe(false)
+    expect(checkSlot(FRI, 16 * 60 + 45, 'd1', now).ok).toBe(true)
   })
   it('1泊2日は翌日が休業日だと止まる', () => {
     expect(checkDuration('n1', FRI, null, now).ok).toBe(false)

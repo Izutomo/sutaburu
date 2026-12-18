@@ -198,10 +198,11 @@ export function StepPlan() {
 
       <section className="field" id="time" aria-labelledby="time-h">
         <FieldHead id="time" error={err('time')}>受取予定時刻</FieldHead>
-        <p className="field-help">
+        <p className="field-help" id="time-help">
           窓口の営業時間（仮）は平日{clock(SCHEDULE.openMinutes)}〜{clock(SCHEDULE.closeMinutes)}です。3時間・5時間は、実際に受け取った時刻から数えます。
         </p>
         <TimeField
+          error={err('time')}
           date={draft.date}
           duration={draft.duration}
           value={draft.time}
